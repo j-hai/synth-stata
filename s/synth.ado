@@ -1,4 +1,4 @@
-*! version 0.0.8  Jens Hainmueller 04/29/2026
+*! version 0.0.9  Jens Hainmueller 12/17/2026
 
 program synth , eclass
   version 13.0
@@ -585,7 +585,12 @@ tempname Xbal loss Ysynth Xsynth gap H c A b l u wsol
  mat input `counitno' = (`counit')
  mat `counitno' = (`counitno')'
 
-/* round */
+/* keep the weights as solved for the balance table and outcome path;
+   rounded weights need not sum to one */
+ tempname wfull
+ mat `wfull' = `wsol'
+
+/* round weights for display, e(W_weights) and keep() */
  mata: roundmat("`wsol'")
  mat `wsol' = matout
 
@@ -603,7 +608,7 @@ tempname Xbal loss Ysynth Xsynth gap H c A b l u wsol
 
 
 /* Display X Balance */
-  mat `Xsynth' = `Xco' * `wsol'
+  mat `Xsynth' = `Xco' * `wfull'
   mat `Xbal' = `Xtr' ,  `Xsynth'
   mat colname `Xbal' = "Treated" "Synthetic"
 
@@ -613,7 +618,7 @@ tempname Xbal loss Ysynth Xsynth gap H c A b l u wsol
   di as txt "{hline}"
 
  /*compute outcome trajectory output */
-   mat `Ysynth' = `Yco' * `wsol'
+   mat `Ysynth' = `Yco' * `wfull'
    mat `gap'    = `Ytr' - `Ysynth'
 
 /* if user wants plot or save */
@@ -662,6 +667,8 @@ twoway (line _Y_treated _time, lcolor(black)) (line _Y_synthetic _time, lpattern
 }
 
 /* Return results */
+  mat `wfull' = `counitno' , `wfull'
+  mat colname `wfull' = "_Co_Number" "_W_Weight"
   qui ereturn clear
   ereturn mat Y_treated   `Ytr'
   ereturn mat Y_synthetic `Ysynth'
@@ -670,11 +677,14 @@ twoway (line _Y_treated _time, lcolor(black)) (line _Y_synthetic _time, lpattern
   local colabels : subinstr local colabels "," " ", all
   local colabels : list clean colabels
   mat rowname `wsolout' = `colabels'
+  mat rowname `wfull' = `colabels'
  }
   else {
   mat rowname `wsolout' = `counit'
+  mat rowname `wfull' = `counit'
 }
   ereturn mat W_weights  `wsolout'
+  ereturn mat W_weights_full `wfull'
   ereturn mat X_balance   `Xbal'
   mat rowname `V' = `prednames'
   mat colname `V' = `prednames'

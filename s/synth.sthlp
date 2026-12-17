@@ -233,7 +233,7 @@ number is labeled with its respective name from {it:conames()}.
 {cmd:_W_weight:}{p_end}
 {p 12 12 15}
 A variable that contains the estimated unit weight for each control units specified in 
-{it:co()}. 
+{it:co()}, rounded to three decimals. Unrounded weights are in {cmd:e(W_weights_full)}. 
 
 {p 4 8 2}
 {cmd:replace} replaces the dataset specified in 
@@ -309,7 +309,12 @@ and the synthetic control unit. The matrix has two columns (treated and syntheti
 {cmd: e(W_weights) :}{p_end}
 {p 10 10 2}
 A matrix that contains the unit numbers and unit weights, ie. the relative contribution of each control unit to the synthetic control unit.
-The matrix has two column and as many rows as control units.
+The matrix has two column and as many rows as control units. The weights are rounded to three decimals.
+
+{p 8 8 2}
+{cmd: e(W_weights_full) :}{p_end}
+{p 10 10 2}
+The same matrix with unrounded weights. These are the weights used for {cmd:e(RMSPE)}, {cmd:e(X_balance)} and {cmd:e(Y_synthetic)}. 
 
 {p 8 8 2}
 {cmd: e(Y_treated) :}{p_end}

@@ -1,3 +1,28 @@
+# Synth for Stata 0.0.9
+
+## Bug fix
+
+* **The synthetic outcome path and the predictor balance table are now
+  computed from the unrounded unit weights.** Weights were rounded to
+  three decimals first, and rounded weights need not sum to one: across
+  the 39 states in the smoking data, with default and equal V weights,
+  the sum ranged from 0.997 to 1.004.
+  `e(Y_synthetic)`, `e(X_balance)`, the graph and the `keep()` dataset
+  were therefore slightly off and did not reproduce `e(RMSPE)`, which
+  always used the unrounded weights. For California in the canonical
+  example the rounded weights sum to one and the change is below 0.05
+  packs.
+
+* `e(W_weights)`, the displayed table and `_W_Weight` in the `keep()`
+  dataset still show three decimals. The unrounded weights are returned
+  in the new matrix `e(W_weights_full)`.
+
+## Tests
+
+* Added `dev/04_rounding_tests.do`. `e(RMSPE)`, `e(V_matrix)` and
+  `e(W_weights)` still match `dev/baseline_0.0-7.txt`; `e(X_balance)`
+  differs from it because of this fix.
+
 # Synth for Stata 0.0.8
 
 ## Apple Silicon support
